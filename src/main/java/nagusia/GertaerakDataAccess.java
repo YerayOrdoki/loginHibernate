@@ -342,7 +342,7 @@ public class GertaerakDataAccess {
 		 * "Maider"); System.out.println("E2:<" + e2 + "," + e2.getMakinak() + ">");
 		 * em.getTransaction().commit(); } catch (Exception ex) { if
 		 * (em.getTransaction().isActive()) { em.getTransaction().rollback(); }
-		 * System.out.println("Error: " + ex.getMessage()); } finally { em.close(); }
+		 *  System.out.println("Error: " + ex.getMessage()); } finally { em.close(); }
 		 */
 		EntityManager em = JPAUtil.getEntityManager();
 		try {
