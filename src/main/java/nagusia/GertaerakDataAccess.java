@@ -7,6 +7,7 @@ import eredua.domeinua.Makina;
 import eredua.domeinua.Pertsona;
 import jakarta.persistence.EntityGraph;
 import jakarta.persistence.EntityManager;
+import jakarta.persistence.NoResultException;
 import jakarta.persistence.TypedQuery;
 import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.CriteriaQuery;
@@ -16,6 +17,32 @@ import java.util.*;
 public class GertaerakDataAccess {
 
 	public GertaerakDataAccess() {
+	}
+
+	public boolean login(String izena, String pasahitza, String mota) {
+		EntityManager em = JPAUtil.getEntityManager();
+		boolean result = true;
+		try {
+			em.getTransaction().begin();
+			TypedQuery<Erabiltzailea> q = em
+					.createQuery("select e from Erabiltzailea e where e.izena = :erabiltzaileaIzena "
+							+ "and e.pasahitza = :pasahitza and e.mota = :mota", Erabiltzailea.class);
+			q.setParameter("erabiltzaileaIzena", izena);
+			q.setParameter("pasahitza", pasahitza);
+			q.setParameter("mota", mota);
+			q.getSingleResult();
+			em.getTransaction().commit();
+		} catch (NoResultException empty) {
+			result = false;
+		} catch (Exception e) {
+			if (em.getTransaction().isActive())
+				em.getTransaction().rollback();
+			result = false;
+			System.out.println("Errorea erabiltzailea errekuperatzean: " + e.getMessage());
+		} finally {
+			em.close();
+		}
+		return result;
 	}
 
 	public Erabiltzailea createAndStoreErabiltzailea(String izena, String pasahitza, String mota) {
@@ -342,7 +369,7 @@ public class GertaerakDataAccess {
 		 * "Maider"); System.out.println("E2:<" + e2 + "," + e2.getMakinak() + ">");
 		 * em.getTransaction().commit(); } catch (Exception ex) { if
 		 * (em.getTransaction().isActive()) { em.getTransaction().rollback(); }
-		 *  System.out.println("Error: " + ex.getMessage()); } finally { em.close(); }
+		 * System.out.println("Error: " + ex.getMessage()); } finally { em.close(); }
 		 */
 		EntityManager em = JPAUtil.getEntityManager();
 		try {

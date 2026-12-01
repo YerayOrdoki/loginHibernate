@@ -12,148 +12,111 @@ import jakarta.faces.application.FacesMessage;
 import jakarta.faces.context.FacesContext;
 import jakarta.faces.event.AjaxBehaviorEvent;
 import jakarta.inject.Named;
+import nagusia.GertaerakDataAccess;
 
 @Named("login")
 @ApplicationScoped
 public class LoginBean implements Serializable {
 
-    private static final long serialVersionUID = 1L;
+	private static final long serialVersionUID = 1L;
 
-    private String izena;
-    private String pasahitza;
-    private Date data;
+	private String izena;
+	private String pasahitza;
+	private Date data;
+	private GertaerakDataAccess dataAccess = new GertaerakDataAccess();
 
-    private ErabiltzailearenMota mota;
+	private ErabiltzailearenMota mota;
 
-    private static List<ErabiltzailearenMota> motak =
-            new ArrayList<>();
+	private static List<ErabiltzailearenMota> motak = new ArrayList<>();
 
-    public LoginBean() {
-    }
+	public LoginBean() {
+	}
 
-    public List<ErabiltzailearenMota> getMotak() {
-        motak = new ArrayList<>();
+	public List<ErabiltzailearenMota> getMotak() {
+		motak = new ArrayList<>();
 
-        motak.add(new ErabiltzailearenMota(1, "ikaslea"));
-        motak.add(new ErabiltzailearenMota(2, "irakaslea"));
+		motak.add(new ErabiltzailearenMota(1, "ikaslea"));
+		motak.add(new ErabiltzailearenMota(2, "irakaslea"));
 
-        return motak;
-    }
+		return motak;
+	}
 
-    public void setMotak(List<ErabiltzailearenMota> motak) {
-        LoginBean.motak = motak;
-    }
+	public void setMotak(List<ErabiltzailearenMota> motak) {
+		LoginBean.motak = motak;
+	}
 
-    public ErabiltzailearenMota getMota() {
-        return mota;
-    }
+	public ErabiltzailearenMota getMota() {
+		return mota;
+	}
 
-    public void setMota(ErabiltzailearenMota mota) {
-        this.mota = mota;
+	public void setMota(ErabiltzailearenMota mota) {
+		this.mota = mota;
 
-        if (mota != null) {
-            System.out.println(
-                "Erabiltzailearen mota: "
-                + mota.getKodea()
-                + "/"
-                + mota.getErabMota()
-            );
-        }
-    }
+		if (mota != null) {
+			System.out.println("Erabiltzailearen mota: " + mota.getKodea() + "/" + mota.getErabMota());
+		}
+	}
 
-    public Date getData() {
-        return data;
-    }
+	public Date getData() {
+		return data;
+	}
 
-    public void setData(Date data) {
-        this.data = data;
-    }
+	public void setData(Date data) {
+		this.data = data;
+	}
 
-    public String getIzena() {
-        return izena;
-    }
+	public String getIzena() {
+		return izena;
+	}
 
-    public void setIzena(String izena) {
-        this.izena = izena;
-    }
+	public void setIzena(String izena) {
+		this.izena = izena;
+	}
 
-    public String getPasahitza() {
-        return pasahitza;
-    }
+	public String getPasahitza() {
+		return pasahitza;
+	}
 
-    public void setPasahitza(String pasahitza) {
-        this.pasahitza = pasahitza;
-    }
+	public void setPasahitza(String pasahitza) {
+		this.pasahitza = pasahitza;
+	}
 
-    public String egiaztatu() {
-        FacesContext context = FacesContext.getCurrentInstance();
+	public String egiaztatu() {
+		FacesContext context = FacesContext.getCurrentInstance();
 
-        if (izena == null || izena.isBlank()
-                || pasahitza == null || pasahitza.isBlank()) {
+		if (izena == null || izena.isBlank() || pasahitza == null || pasahitza.isBlank() || mota == null) {
+			context.addMessage(null, new FacesMessage("Errorea: izena, pasahitza eta mota sartu behar dira."));
+			return null;
+		}
 
-            context.addMessage(
-                null,
-                new FacesMessage(
-                    "Errorea: izena eta pasahitza sartu behar dira."
-                )
-            );
+		if (dataAccess.login(izena, pasahitza, mota.getErabMota())) {
+			return "ok";
+		}
+		return "error";
+	}
 
-            return null;
-        }
+	public void onDateSelect(SelectEvent<?> event) {
+		FacesContext.getCurrentInstance().addMessage(null, new FacesMessage("Data aukeratua: " + event.getObject()));
+	}
 
-        if (izena.length() != pasahitza.length()) {
-            context.addMessage(
-                null,
-                new FacesMessage(
-                    "Errorea: izenaren eta pasahitzaren "
-                    + "luzera desberdinak dira."
-                )
-            );
+	public void listener(AjaxBehaviorEvent event) {
+		if (mota != null) {
+			FacesContext.getCurrentInstance().addMessage(null,
+					new FacesMessage("Erabiltzailearen mota: " + mota.getKodea() + "/" + mota.getErabMota()));
+		}
+	}
 
-            return null;
-        }
+	public static ErabiltzailearenMota getObject(String mota) {
+		if (mota == null || motak == null) {
+			return null;
+		}
 
-        if ("pirata".equals(izena)) {
-            return "error";
-        }
+		for (ErabiltzailearenMota m : motak) {
+			if (mota.equals(m.getErabMota())) {
+				return m;
+			}
+		}
 
-        return "ok";
-    }
-
-    public void onDateSelect(SelectEvent<?> event) {
-        FacesContext.getCurrentInstance().addMessage(
-            null,
-            new FacesMessage(
-                "Data aukeratua: " + event.getObject()
-            )
-        );
-    }
-
-    public void listener(AjaxBehaviorEvent event) {
-        if (mota != null) {
-            FacesContext.getCurrentInstance().addMessage(
-                null,
-                new FacesMessage(
-                    "Erabiltzailearen mota: "
-                    + mota.getKodea()
-                    + "/"
-                    + mota.getErabMota()
-                )
-            );
-        }
-    }
-
-    public static ErabiltzailearenMota getObject(String mota) {
-        if (mota == null || motak == null) {
-            return null;
-        }
-
-        for (ErabiltzailearenMota m : motak) {
-            if (mota.equals(m.getErabMota())) {
-                return m;
-            }
-        }
-
-        return null;
-    }
+		return null;
+	}
 }
