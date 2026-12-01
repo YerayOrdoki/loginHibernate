@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html"
+	xmlns:f="jakarta.faces.core">
+<f:view>
+	<h:head>
+		<title>JavaServer Faces aplikazioa</title>
+		<h:outputScript library="js" name="infoJavaScript.js" />
+
+	</h:head>
+	<h:body>
+		<h:form>
+			<h3>
+				Ongi etorri JavaServer Faces-era,
+				<h:outputText value="#{login.izena}" />
+				!
+				<p>
+					Data:
+					<h:outputText value="#{login.data}" />
+				</p>
+				<h:commandButton value="Onartu"
+					onclick="showMessage('Ez dago definituta nora joan')">
+				</h:commandButton>
+			</h3>
+		</h:form>
+	</h:body>
+</f:view>
+</html>

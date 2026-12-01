@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:ui="jakarta.faces.facelets">
+
+<h:head>
+    <meta charset="UTF-8" />
+
+    <title>
+        <ui:insert name="izenburua">
+            Titulua definitzeke...
+        </ui:insert>
+    </title>
+
+    <h:outputStylesheet library="css" name="style.css" />
+</h:head>
+
+<h:body>
+
+    <h1 style="text-align:center;">
+        Software Ingeniaritza II
+    </h1>
+
+    <h:panelGrid columns="2"
+                 border="3"
+                 cellpadding="10"
+                 cellspacing="1"
+                 style="margin:0 auto;">
+
+        <h:panelGrid columns="1"
+                     style="background-color:lightblue; color:blue;">
+
+            <ui:include src="Menua.xhtml" />
+
+        </h:panelGrid>
+
+        <h:panelGroup layout="block">
+            <ui:insert name="gorputza">
+                Eraikitzen...
+            </ui:insert>
+        </h:panelGroup>
+
+    </h:panelGrid>
+
+    <ui:insert name="orri-oina">
+        <h4 style="color:blue; text-align:center;">
+            &#169; Software Ingeniaritza II
+        </h4>
+    </ui:insert>
+
+</h:body>
+</html>
